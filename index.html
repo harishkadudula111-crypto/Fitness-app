@@ -23,29 +23,43 @@ ol{padding-left:20px}li{margin:6px 0}small{color:var(--mute);display:block}
 @keyframes sq{50%{transform:translateY(16px)}}@keyframes pr{50%{transform:scaleY(-.8)}}@keyframes hi{50%{transform:rotate(45deg)}}@keyframes br{50%{transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){#fig *{animation:none!important}}
 [hidden]{display:none!important}
-#gif{width:100%;max-height:35vh;object-fit:contain;border-radius:12px}#clip{width:100%;max-height:35vh;border-radius:12px}li label,li a{display:inline-block;padding:10px 14px 4px 0;color:var(--go);cursor:pointer}li input{position:absolute;opacity:0;width:1px}li label:focus-within{outline:3px solid var(--go)}
+#gif{width:100%;max-height:35vh;object-fit:contain}#clip{width:100%;max-height:35vh;border-radius:12px}li label,li a{display:inline-block;padding:10px 14px 4px 0;color:var(--go);cursor:pointer}li input{position:absolute;opacity:0;width:1px}li label:focus-within{outline:3px solid var(--go)}
+
+:root{--bg:#f5f2f8;--card:#fff;--ink:#231d2e;--mute:#625a70;--line:#d9d2e3;--go:#6b3fb0;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131118;--card:#221e2b;--ink:#eeeaf5;--mute:#b7afc6;--line:#3b3548;--go:#c9a8ff;--on:#25104d}}
+:root[data-theme=dark]{--bg:#131118;--card:#221e2b;--ink:#eeeaf5;--mute:#b7afc6;--line:#3b3548;--go:#c9a8ff;--on:#25104d}
+main{padding-bottom:96px}details{background:var(--card);border-radius:28px;padding:16px;margin-top:16px}summary{font-size:1.15rem;cursor:pointer}
+.item,.ex{display:flex;gap:16px;align-items:center;width:100%;text-align:left;border:0;border-radius:24px;padding:14px;margin-top:6px}.item{background:var(--bg)}.ex{background:var(--card)}
+.item i{flex:none;width:48px;height:48px;border-radius:50%;background:var(--go);color:var(--on);display:grid;place-items:center;font-style:normal;font-weight:700}
+.th{flex:none;width:72px;height:72px;border-radius:18px;background:var(--bg);object-fit:cover;stroke:var(--ink);stroke-width:7;stroke-linecap:round;fill:none}
+header{display:flex;gap:12px;align-items:center}header h2{margin:0}.ex+p{padding:0 10px}
+.ex a,.ex label{display:inline-block;padding:8px 14px 0 0;color:var(--go);cursor:pointer}.ex input{position:absolute;opacity:0;width:1px}.ex label:focus-within{outline:3px solid var(--go)}
+#acts{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);padding:8px 0}#acts .main{border-radius:40px;min-height:64px}#did{width:100%;border:0;background:none;color:var(--go)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}nav button{border:0}
+.busy nav{display:none}.busy main{padding-bottom:16px}
 </style></head><body><main>
-<h1>Clear Reps</h1><p>Workouts that avoid what hurts and use what you have.</p>
+<h1>Clear Reps</h1>
 <div id="setup">
-<h2>Where does it hurt?</h2><p>Tap once for mild (!), twice for significant (✕), three times to clear. Left and right joints are treated alike.</p>
+<div id="t-body" hidden><h2>Pain</h2><p>! mild · ✕ bad</p>
 <svg class="map" viewBox="0 0 340 360" aria-label="Body map"></svg>
 <p id="painText" aria-live="polite"></p>
-<p>Sudden or severe pain, swelling, numbness or weakness: don’t train; see a clinician.</p>
-<h2>What do you have?</h2><div class="row" id="gear"></div>
-<h2>Which part do you want to work on?</h2><div class="row" id="focus"></div>
-<h2>Plan</h2><div class="row" id="scope"></div>
-<div id="plan" aria-live="polite"></div>
-</div>
+<p>⚠ Severe pain or numbness? See a clinician.</p>
+<h2>Gear</h2><div class="row" id="gear"></div>
+</div><div id="t-plan"><h2>Target</h2><div class="row" id="focus"></div>
+<div class="row" id="scope"></div>
+<div id="plan" aria-live="polite"></div></div><div id="t-log" hidden><h2>History</h2><ul id="done"></ul><p><small>Safety tags not clinician-reviewed. GIFs: AscendAPI, non-commercial.</small></p></div>
+</div><section id="detail" hidden></section>
 <section id="run" hidden>
 <h2 id="name"></h2><p id="cue"></p>
 <svg id="fig" viewBox="0 0 120 140" aria-hidden="true"><g class="u"><circle cx="60" cy="22" r="11"/><path d="M60 35V80"/><path class="a" d="M34 72L60 45L86 72"/></g><path d="M40 132L48 104L60 80L72 104L80 132"/></svg>
-<video id="clip" muted loop playsinline preload="metadata" hidden></video><img id="gif" alt="Exercise demonstration" hidden><p id="phase" aria-live="polite"></p><div id="clock"></div>
+<video id="clip" muted loop playsinline hidden></video><img id="gif" alt="Exercise demonstration" hidden><p id="phase" aria-live="polite"></p><div id="clock"></div>
 <div class="row" style="justify-content:center;margin-top:12px"><button id="pause">Pause</button><button id="skip">Skip</button><button id="more">Add 15 s</button><button id="stop">Stop</button></div>
 </section>
-<h2>About this prototype</h2><p>Safety tags are examples and have not been reviewed by a clinician. To see a real person, find a clip, download it, then add it to the exercise. Check that it shows the right move. Moves without a clip show an animation. Your choices and clips stay in this browser. GIFs from ExerciseDB are for non-commercial use, credit AscendAPI.</p>
-</main><script>
+
+</main><nav><button data-t="plan" aria-pressed="true">Workouts</button><button data-t="body">Body</button><button data-t="log">History</button></nav><script>
 const R={neck:['Neck',[[80,62]]],sh:['Shoulders',[[50,85],[110,85]]],el:['Elbows',[[35,140],[125,140]]],wr:['Wrists',[[24,192],[136,192]]],hip:['Hips',[[64,185],[96,185]]],knee:['Knees',[[62,255],[98,255]]],ank:['Ankles',[[60,325],[100,325]]],up:['Upper back',[[260,105]]],low:['Lower back',[[260,160]]]};
 const G={db:'Dumbbells',band:'Resistance band',bench:'Bench',bar:'Pull-up bar',chair:'Chair'};
+// name, animation, equipment groups (a|b = either), exclude, caution, cue
 const X=[
 ['Bodyweight squat','squat',[],'knee','hip low ank','Sit back, knees over toes'],
 ['Chair sit to stand','squat',['chair|bench'],'','knee hip','Stand tall without pushing off'],
@@ -66,8 +80,7 @@ let s={pain:{},gear:[],scope:'day'};try{Object.assign(s,JSON.parse(localStorage.
 s.focus='';const F={all:'Full body',upper:'Upper body',lower:'Legs and glutes',core:'Core'};
 const part=x=>['Dead bug','Forearm plank'].includes(x[0])?'core':x[1]=='press'||['Dead hang','One-arm dumbbell row'].includes(x[0])?'upper':'lower';
 let plan=[],ok=false;const clips={},gifs={};
-function db(f){try{const o=indexedDB.open('clearreps',1);o.onupgradeneeded=()=>o.result.createObjectStore('v');o.onsuccess=()=>f(o.result.transaction('v','readwrite').objectStore('v'))}catch(e){}}
-const $=q=>document.querySelector(q),save=()=>{try{localStorage.setItem('clearreps',JSON.stringify(s))}catch(e){}};
+function db(f){try{const o=indexedDB.open('clearreps',1);o.onupgradeneeded=()=>o.result.createObjectStore('v');o.onsuccess=()=>f(o.result.transaction('v','readwrite').objectStore('v'))}catch(e){}}const $=q=>document.querySelector(q),save=()=>{try{localStorage.setItem('clearreps',JSON.stringify(s))}catch(e){}};
 function allowed(x){if(!x[2].every(g=>g.split('|').some(i=>s.gear.includes(i))))return false;
 return !x[3].split(' ').some(r=>s.pain[r])&&!x[4].split(' ').some(r=>s.pain[r]==2)}
 function build(){const pool=X.filter(x=>allowed(x)&&(s.focus=='all'||part(x)==s.focus));const days=s.scope=='day'?1:3;plan=[];
@@ -82,28 +95,19 @@ $('#painText').textContent=Object.keys(R).filter(k=>s.pain[k]).map(k=>R[k][0]+' 
 chips('#gear',G,k=>s.gear.includes(k),k=>s.gear=s.gear.includes(k)?s.gear.filter(i=>i!=k):[...s.gear,k]);
 chips('#scope',{day:'Today',week:'This week (3 days)'},k=>s.scope==k,k=>s.scope=k);
 chips('#focus',F,k=>s.focus==k,k=>s.focus=k);
-const p=$('#plan');p.innerHTML='';if(!s.focus){p.innerHTML='<p>Choose a body part above to see your workout.</p>';return}build();
-if(!plan[0].length){p.innerHTML='<p>Nothing safe matches these choices. Rest, or ask a physiotherapist what suits you.</p>';return}
-plan.forEach((l,d)=>{p.insertAdjacentHTML('beforeend',(plan.length>1?`<h2>Day ${d+1}</h2>`:'')+'<ol>'+l.map(x=>`<li>${x[0]}<small>3 × 30 s work, 30 s rest. ${warn(x)}</small><a href="https://www.pexels.com/search/videos/${encodeURIComponent(x[0])}/" target="_blank" rel="noopener">Find clip</a><label>${clips[x[0]]?'Replace video':'Add video'}<input type="file" accept="video/*,image/gif" data-x="${x[0]}"></label></li>`).join('')+'</ol>');
-const b=document.createElement('button');b.className='main';b.textContent=ok?(plan.length>1?`Start day ${d+1}`:'Start workout'):'';b.onclick=()=>start(l);if(ok)p.append(b)});
-if(!ok){const b=document.createElement('button');b.className='main';b.textContent='Confirm plan';b.onclick=()=>{ok=true;draw()};p.append(b)}}
+const p=$('#plan');p.innerHTML='';if(!s.focus){p.innerHTML='';return}build();
+if(!plan[0].length){p.innerHTML='<p>No safe match. Try another target.</p>';return}
+const opts=plan.length>1?plan.map((l,d)=>['Day '+(d+1),l,3,d+1]):[['Quick',plan[0].slice(0,3),2,'⚡'],['Standard',plan[0],3,'●'],['Long',plan[0],4,'▲']];
+opts.forEach(([name,l,n,icon])=>{const t=`${name} · ${l.length*n} min`;const b=document.createElement('button');b.className='item';b.innerHTML=`<i>${icon}</i><span>${t}</span>`;b.onclick=()=>detail(l,t,n);p.append(b)})}
 function chips(q,o,on,tap){const e=$(q);e.innerHTML='';for(const k in o){const b=document.createElement('button');b.textContent=o[k];b.setAttribute('aria-pressed',on(k));b.onclick=()=>{tap(k);change()};e.append(b)}}
 function change(){ok=false;save();draw()}
 function say(t){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}
 let steps,n,end,left,timer,spoken,lock;
-function showFallback(){$('#clip').hidden=true;$('#gif').hidden=true;$('#fig').style.display=''}
-$('#clip').addEventListener('error',()=>{note.textContent='Video could not play; showing animation.';showFallback()});
-$('#gif').addEventListener('error',()=>{note.textContent='GIF could not load; showing animation.';showFallback()});
-function start(l){steps=[{x:l[0],t:10,r:'Get ready'}];l.forEach((x,i)=>{for(let k=1;k<=3;k++){steps.push({x,t:30,set:k});const nx=k<3?x:l[i+1];if(nx)steps.push({x:nx,t:30,r:'Rest'})}});
+function start(l){steps=[{x:l[0],t:10,r:'Get ready'}];l.forEach((x,i)=>{for(let k=1;k<=SETS;k++){steps.push({x,t:30,set:k});const nx=k<SETS?x:l[i+1];if(nx)steps.push({x:nx,t:30,r:'Rest'})}});
 $('#setup').hidden=true;$('#run').hidden=false;scrollTo(0,0);navigator.wakeLock?.request('screen').then(w=>lock=w).catch(()=>{});go(0);timer=setInterval(tick,200)}
 function go(i){n=i;if(i>=steps.length)return stop('Workout complete');const a=steps[i];end=Date.now()+a.t*1000;left=null;spoken=0;$('#pause').textContent='Pause';
-$('#name').textContent=(a.r?'Next: ':'')+a.x[0];$('#cue').textContent=[a.x[5],warn(a.x)].filter(Boolean).join('. ');$('#phase').textContent=a.r||`Work, set ${a.set} of 3`;
-$('#fig').setAttribute('class',a.x[1]);const v=$('#clip'),g=$('#gif'),u=clips[a.x[0]],isGif=!!(u&&gifs[u]);
-g.hidden=true;g.removeAttribute('src');
-if(u&&isGif){v.pause();v.removeAttribute('src');v.hidden=true;g.src=u;g.hidden=false;$('#fig').style.display='none'}
-else if(u){g.hidden=true;v.hidden=false;$('#fig').style.display='none';if(v.getAttribute('src')!=u){v.src=u;v.load()}v.play().catch(()=>{note.textContent='Tap play/check format; showing animation.';showFallback()})}
-else{v.pause();v.removeAttribute('src');v.hidden=true;$('#fig').style.display=''}
-say(a.r?`${a.r}, ${a.t} seconds. Next, ${a.x[0]}`:`Go. ${a.x[0]}`);tick()}
+$('#name').textContent=(a.r?'Next: ':'')+a.x[0];$('#cue').textContent=[a.x[5],warn(a.x)].filter(Boolean).join('. ');$('#phase').textContent=a.r||`Work ${a.set}/${SETS}`;
+$('#fig').setAttribute('class',a.x[1]);const v=$('#clip'),u=clips[a.x[0]];g=!!gifs[u];v.hidden=!u||g;$('#gif').hidden=!g;if(g)$('#gif').src=u;$('#fig').style.display=u?'none':'';if(u&&!g){if(v.getAttribute('src')!=u)v.src=u;v.play().catch(()=>{})}else{v.pause();v.removeAttribute('src')}say(a.r?`${a.r}, ${a.t} seconds. Next, ${a.x[0]}`:`Go. ${a.x[0]}`);tick()}
 function tick(){if(n>=steps.length)return;const ms=left??end-Date.now(),sec=Math.max(0,Math.ceil(ms/1000));$('#clock').textContent=sec;
 if(left==null){if(sec<=3&&sec>0&&sec!=spoken){spoken=sec;say(['','One','Two','Three'][sec])}if(ms<=0)go(n+1)}}
 function stop(msg){clearInterval(timer);lock?.release().catch(()=>{});say(msg||'Stopped');$('#run').hidden=true;$('#setup').hidden=false}
@@ -115,14 +119,24 @@ draw();
 /* Online GIFs from ExerciseDB V1 (non-commercial, credit AscendAPI) */
 const TERMS=['squat','sit to stand','glute bridge','dumbbell romanian deadlift','wall push up','push up','dumbbell bench press','dumbbell overhead press','band row','dumbbell one arm row','dead hang','dead bug','plank','calf raise','band pull apart'];
 const found={},note=document.createElement('p');$('#phase').before(note);
-const norm=t=>t.toLowerCase().replace(/s\b/g,'').replace(/[^a-z]+/g,' ').trim();
+const words=t=>t.toLowerCase().split(/[^a-z]+/).filter(Boolean);
 async function online(){const a=steps[n];note.textContent='';if(!a||clips[a.x[0]])return;const k=a.x[0],q=TERMS[X.indexOf(a.x)];
-try{if(!(k in found)){note.textContent='Loading GIF…';const r=await fetch('https://oss.exercisedb.dev/api/v1/exercises/search?search='+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();const list=j.data||[];
-const qWords=norm(q).split(' ').filter(Boolean);
-const hits=list.filter(e=>qWords.every(w=>norm(e.name).includes(w))).sort((x,y)=>x.name.length-y.name.length);
-found[k]=hits[0]||list[0]||null}
-if(steps[n]?.x!==a.x)return;const h=found[k];if(!h||!h.gifUrl){note.textContent='No matching GIF. Showing the animation.';return}
+try{if(!(k in found)){note.textContent='Loading GIF…';const r=await fetch('https://oss.exercisedb.dev/api/v1/exercises/search?search='+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();
+const hits=(j.data||[]).filter(e=>words(q).every(w=>words(e.name).includes(w))).sort((x,y)=>x.name.length-y.name.length);found[k]=hits[0]||null}
+if(steps[n]?.x!==a.x)return;const h=found[k];if(!h){note.textContent='No matching GIF. Showing the animation.';return}
 const g=$('#gif');g.onload=()=>{if(steps[n]?.x===a.x){g.hidden=false;$('#fig').style.display='none'}};g.src=h.gifUrl;note.textContent='ExerciseDB: '+h.name+'. Check it matches. Credit: AscendAPI.'}
-catch(e){if(steps[n]?.x===a.x)note.textContent='Couldn’t load the GIF. Showing animation.'}}
+catch(e){if(steps[n]?.x===a.x)note.textContent='Couldn’t load the GIF. Check your connection.'}}
 const go0=go;go=i=>{go0(i);online()};
+
+const D=$('#detail');let cur,SETS=3;
+function view(v){$('#setup').hidden=v!='setup';D.hidden=v!='detail';document.body.className=v=='setup'?'':'busy';scrollTo(0,0)}
+function detail(l,t,n){cur=[l,t,n];SETS=n;const pic=x=>{const u=clips[x[0]];return u?(gifs[u]?`<img class="th" alt="" src="${u}">`:`<video class="th" muted src="${u}#t=0.1"></video>`):'<svg class="th" viewBox="0 0 120 140" aria-hidden="true"><circle cx="60" cy="22" r="11"/><path d="M60 35V80M34 72L60 45L86 72M40 132L48 104L60 80L72 104L80 132"/></svg>'};
+D.innerHTML=`<header><button id="x" aria-label="Close">✕</button><h2>${t}</h2></header>`+l.map(x=>`<div class="ex">${pic(x)}<div>${x[0]}<small>${n} × 30 s</small><a href="https://www.pexels.com/search/videos/${encodeURIComponent(x[0])}/" target="_blank" rel="noopener">🔍 Find</a><label>＋ Video<input type="file" accept="video/*,image/gif" data-x="${x[0]}"></label><small>${warn(x)}</small></div></div>`).join('')+'<div id="acts"><button class="main" id="begin">▶ Start</button><button id="did">✓ Done</button></div>';
+$('#x').onclick=()=>view('setup');$('#begin').onclick=()=>{ok=true;view('run');start(l)};$('#did').onclick=e=>{log(t);e.target.textContent='Saved to history';e.target.disabled=true};view('detail')}
+function log(t){s.done=[new Date().toLocaleDateString()+': '+t,...(s.done||[])].slice(0,30);save();hist()}
+function hist(){const u=$('#done');u.innerHTML='';for(const d of s.done||[]){const li=document.createElement('li');li.textContent=d;u.append(li)}if(!u.children.length)u.textContent='None yet'}
+D.onchange=e=>{const f=e.target.files?.[0],k=e.target.dataset.x;if(!f)return;clips[k]=URL.createObjectURL(f);gifs[clips[k]]=f.type=='image/gif';db(o=>o.put(f,k));detail(...cur)};
+const stop0=stop;stop=m=>{stop0(m);view('setup')};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{for(const o of document.querySelectorAll('nav button'))o.setAttribute('aria-pressed',o==b);for(const t of ['plan','body','log'])$('#t-'+t).hidden=t!=b.dataset.t;scrollTo(0,0)});
+hist();
 </script></body></html>

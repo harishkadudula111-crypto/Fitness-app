@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clear Reps</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b6e6a">
+<meta name="claude:search" content="A workout planner that filters exercises by your equipment and painful body areas. Tap a body map, build a daily or weekly plan, then follow animated guides with spoken countdowns.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#eef3f4;--card:#fff;--ink:#14323a;--mute:#52696f;--line:#c9d8db;--go:#0b6e6a;--on:#fff;--mild:#f2b632;--bad:#c2344d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f2228;--card:#173038;--ink:#e6f1f2;--mute:#9db7bc;--line:#2f4d55;--go:#5fd0c4;--on:#08201f;--bad:#ff7186}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f2228;--card:#173038;--ink:#e6f1f2;--mute:#9db7bc;--line:#2f4d55;--go:#5fd0c4;--on:#08201f;--bad:#ff7186}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}h1{margin:0;font-size:2rem}h2{font-size:1.15rem;margin:28px 0 8px}p{margin:6px 0;color:var(--mute)}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:focus-visible,g:focus-visible{outline:3px solid var(--go)}
+.row{display:flex;flex-wrap:wrap;gap:8px}[aria-pressed=true],.main{background:var(--go);color:var(--on);border-color:var(--go)}
+.main{width:100%;margin-top:12px;font-weight:700}
+svg.map{width:100%;max-height:360px}.body{stroke:var(--line);stroke-width:18;stroke-linecap:round;fill:none}
+g[role=button]{cursor:pointer}g circle{fill:var(--card);stroke:var(--go);stroke-width:2}g text{font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle}
+g.l1 circle{fill:var(--mild)}g.l1 text{fill:#241a00}g.l2 circle{fill:var(--bad)}g.l2 text{fill:var(--card)}svg .cap{font-size:12px;fill:var(--mute);text-anchor:middle}
+ol{padding-left:20px}li{margin:6px 0}small{color:var(--mute);display:block}
+#run{text-align:center}#clock{font-size:5rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#fig{width:170px;height:170px;stroke:var(--ink);stroke-width:7;stroke-linecap:round;fill:none}
+#fig .a{transform-origin:60px 45px}#fig .u{transform-origin:60px 70px}
+.squat .u{animation:sq 2.4s ease-in-out infinite}.press .a{animation:pr 2s ease-in-out infinite}.hinge .u{animation:hi 2.8s ease-in-out infinite}.hold .u{animation:br 4s ease-in-out infinite}
+.rest *,.paused *{animation-play-state:paused!important}
+@keyframes sq{50%{transform:translateY(16px)}}@keyframes pr{50%{transform:scaleY(-.8)}}@keyframes hi{50%{transform:rotate(45deg)}}@keyframes br{50%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){#fig *{animation:none!important}}
+[hidden]{display:none!important}
+#gif{width:100%;max-height:35vh;object-fit:contain}#clip{width:100%;max-height:35vh;border-radius:12px}li label,li a{display:inline-block;padding:10px 14px 4px 0;color:var(--go);cursor:pointer}li input{position:absolute;opacity:0;width:1px}li label:focus-within{outline:3px solid var(--go)}
+</style></head><body><main>
+<h1>Clear Reps</h1><p>Workouts that avoid what hurts and use what you have.</p>
+<div id="setup">
+<h2>Where does it hurt?</h2><p>Tap once for mild (!), twice for significant (✕), three times to clear. Left and right joints are treated alike.</p>
+<svg class="map" viewBox="0 0 340 360" aria-label="Body map"></svg>
+<p id="painText" aria-live="polite"></p>
+<p>Sudden or severe pain, swelling, numbness or weakness: don’t train; see a clinician.</p>
+<h2>What do you have?</h2><div class="row" id="gear"></div>
+<h2>Which part do you want to work on?</h2><div class="row" id="focus"></div>
+<h2>Plan</h2><div class="row" id="scope"></div>
+<div id="plan" aria-live="polite"></div>
+</div>
+<section id="run" hidden>
+<h2 id="name"></h2><p id="cue"></p>
+<svg id="fig" viewBox="0 0 120 140" aria-hidden="true"><g class="u"><circle cx="60" cy="22" r="11"/><path d="M60 35V80"/><path class="a" d="M34 72L60 45L86 72"/></g><path d="M40 132L48 104L60 80L72 104L80 132"/></svg>
+<video id="clip" muted loop playsinline hidden></video><img id="gif" alt="Exercise demonstration" hidden><p id="phase" aria-live="polite"></p><div id="clock"></div>
+<div class="row" style="justify-content:center;margin-top:12px"><button id="pause">Pause</button><button id="skip">Skip</button><button id="more">Add 15 s</button><button id="stop">Stop</button></div>
+</section>
+<h2>About this prototype</h2><p>Safety tags are examples and have not been reviewed by a clinician. To see a real person, find a clip, download it, then add it to the exercise. Check that it shows the right move. Moves without a clip show an animation. Your choices and clips stay in this browser. GIFs from ExerciseDB are for non-commercial use, credit AscendAPI.</p>
+</main><script>
+const R={neck:['Neck',[[80,62]]],sh:['Shoulders',[[50,85],[110,85]]],el:['Elbows',[[35,140],[125,140]]],wr:['Wrists',[[24,192],[136,192]]],hip:['Hips',[[64,185],[96,185]]],knee:['Knees',[[62,255],[98,255]]],ank:['Ankles',[[60,325],[100,325]]],up:['Upper back',[[260,105]]],low:['Lower back',[[260,160]]]};
+const G={db:'Dumbbells',band:'Resistance band',bench:'Bench',bar:'Pull-up bar',chair:'Chair'};
+// name, animation, equipment groups (a|b = either), exclude, caution, cue
+const X=[
+['Bodyweight squat','squat',[],'knee','hip low ank','Sit back, knees over toes'],
+['Chair sit to stand','squat',['chair|bench'],'','knee hip','Stand tall without pushing off'],
+['Glute bridge','hinge',[],'','low hip','Squeeze at the top'],
+['Dumbbell Romanian deadlift','hinge',['db'],'low','hip','Push hips back, back flat'],
+['Wall push-up','press',[],'','sh wr el','Body in one line'],
+['Floor push-up','press',[],'wr sh','el low neck','Lower your chest slowly'],
+['Dumbbell bench press','press',['db','bench'],'sh','el wr','Elbows slightly tucked'],
+['Overhead press','press',['db|band'],'sh neck','low el wr','Ribs down, press up'],
+['Band row','press',['band'],'','el sh up','Pull elbows to your sides'],
+['One-arm dumbbell row','hinge',['db','bench|chair'],'','low el sh','Keep your back level'],
+['Dead hang','hold',['bar'],'sh wr','el neck up','Relaxed, steady breathing'],
+['Dead bug','hold',[],'','low neck hip','Lower back stays down'],
+['Forearm plank','hold',[],'sh','low el neck','Brace and breathe'],
+['Standing calf raise','squat',[],'ank','knee','Rise and lower slowly'],
+['Band pull-apart','press',['band'],'','sh up neck','Arms long, shoulders down']];
+let s={pain:{},gear:[],scope:'day'};try{Object.assign(s,JSON.parse(localStorage.getItem('clearreps')))}catch(e){}
+s.focus='';const F={all:'Full body',upper:'Upper body',lower:'Legs and glutes',core:'Core'};
+const part=x=>['Dead bug','Forearm plank'].includes(x[0])?'core':x[1]=='press'||['Dead hang','One-arm dumbbell row'].includes(x[0])?'upper':'lower';
+let plan=[],ok=false;const clips={},gifs={};
+function db(f){try{const o=indexedDB.open('clearreps',1);o.onupgradeneeded=()=>o.result.createObjectStore('v');o.onsuccess=()=>f(o.result.transaction('v','readwrite').objectStore('v'))}catch(e){}}const $=q=>document.querySelector(q),save=()=>{try{localStorage.setItem('clearreps',JSON.stringify(s))}catch(e){}};
+function allowed(x){if(!x[2].every(g=>g.split('|').some(i=>s.gear.includes(i))))return false;
+return !x[3].split(' ').some(r=>s.pain[r])&&!x[4].split(' ').some(r=>s.pain[r]==2)}
+function build(){const pool=X.filter(x=>allowed(x)&&(s.focus=='all'||part(x)==s.focus));const days=s.scope=='day'?1:3;plan=[];
+for(let d=0;d<days;d++){const l=[];for(let i=0;i<pool.length&&l.length<5;i++){const x=pool[(i+d*5)%pool.length];if(!l.includes(x))l.push(x)}plan.push(l)}}
+const warn=x=>{const w=x[4].split(' ').filter(r=>s.pain[r]==1).map(r=>R[r][0].toLowerCase());return w.length?'Go gently: '+w.join(', '):''};
+function draw(){
+const m=$('.map');m.innerHTML='<path class="body" d="M80 45V185M50 85H110M50 85L35 140L24 192M110 85L125 140L136 192M64 185L62 255L60 325M96 185L98 255L100 325M64 185H96M260 55V190M230 85H290M230 85L215 190M290 85L305 190M244 190L240 325M276 190L280 325"/><circle cx="80" cy="30" r="18" fill="var(--line)"/><circle cx="260" cy="36" r="18" fill="var(--line)"/><text class="cap" x="80" y="354">Front</text><text class="cap" x="260" y="354">Back</text>';
+for(const k in R){const v=s.pain[k]||0;for(const[x,y]of R[k][1]){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('role','button');g.setAttribute('tabindex',0);g.setAttribute('class','l'+v);g.setAttribute('aria-label',R[k][0]+': '+['no pain','mild','significant'][v]);
+g.innerHTML=`<circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y+5}">${['','!','✕'][v]}</text>`;
+const tap=()=>{s.pain[k]=(v+1)%3;change()};g.onclick=tap;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tap()}};m.append(g)}}
+$('#painText').textContent=Object.keys(R).filter(k=>s.pain[k]).map(k=>R[k][0]+' ('+(s.pain[k]==1?'mild':'significant')+')').join(', ')||'No pain marked.';
+chips('#gear',G,k=>s.gear.includes(k),k=>s.gear=s.gear.includes(k)?s.gear.filter(i=>i!=k):[...s.gear,k]);
+chips('#scope',{day:'Today',week:'This week (3 days)'},k=>s.scope==k,k=>s.scope=k);
+chips('#focus',F,k=>s.focus==k,k=>s.focus=k);
+const p=$('#plan');p.innerHTML='';if(!s.focus){p.innerHTML='<p>Choose a body part above to see your workout.</p>';return}build();
+if(!plan[0].length){p.innerHTML='<p>Nothing safe matches these choices. Rest, or ask a physiotherapist what suits you.</p>';return}
+plan.forEach((l,d)=>{p.insertAdjacentHTML('beforeend',(plan.length>1?`<h2>Day ${d+1}</h2>`:'')+'<ol>'+l.map(x=>`<li>${x[0]}<small>3 × 30 s work, 30 s rest. ${warn(x)}</small><a href="https://www.pexels.com/search/videos/${encodeURIComponent(x[0])}/" target="_blank" rel="noopener">Find clip</a><label>${clips[x[0]]?'Replace video':'Add video'}<input type="file" accept="video/*,image/gif" data-x="${x[0]}"></label></li>`).join('')+'</ol>');
+const b=document.createElement('button');b.className='main';b.textContent=ok?(plan.length>1?`Start day ${d+1}`:'Start workout'):'';b.onclick=()=>start(l);if(ok)p.append(b)});
+if(!ok){const b=document.createElement('button');b.className='main';b.textContent='Confirm plan';b.onclick=()=>{ok=true;draw()};p.append(b)}}
+function chips(q,o,on,tap){const e=$(q);e.innerHTML='';for(const k in o){const b=document.createElement('button');b.textContent=o[k];b.setAttribute('aria-pressed',on(k));b.onclick=()=>{tap(k);change()};e.append(b)}}
+function change(){ok=false;save();draw()}
+function say(t){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}
+let steps,n,end,left,timer,spoken,lock;
+function start(l){steps=[{x:l[0],t:10,r:'Get ready'}];l.forEach((x,i)=>{for(let k=1;k<=3;k++){steps.push({x,t:30,set:k});const nx=k<3?x:l[i+1];if(nx)steps.push({x:nx,t:30,r:'Rest'})}});
+$('#setup').hidden=true;$('#run').hidden=false;scrollTo(0,0);navigator.wakeLock?.request('screen').then(w=>lock=w).catch(()=>{});go(0);timer=setInterval(tick,200)}
+function go(i){n=i;if(i>=steps.length)return stop('Workout complete');const a=steps[i];end=Date.now()+a.t*1000;left=null;spoken=0;$('#pause').textContent='Pause';
+$('#name').textContent=(a.r?'Next: ':'')+a.x[0];$('#cue').textContent=[a.x[5],warn(a.x)].filter(Boolean).join('. ');$('#phase').textContent=a.r||`Work, set ${a.set} of 3`;
+$('#fig').setAttribute('class',a.x[1]);const v=$('#clip'),u=clips[a.x[0]];g=!!gifs[u];v.hidden=!u||g;$('#gif').hidden=!g;if(g)$('#gif').src=u;$('#fig').style.display=u?'none':'';if(u&&!g){if(v.getAttribute('src')!=u)v.src=u;v.play().catch(()=>{})}else{v.pause();v.removeAttribute('src')}say(a.r?`${a.r}, ${a.t} seconds. Next, ${a.x[0]}`:`Go. ${a.x[0]}`);tick()}
+function tick(){if(n>=steps.length)return;const ms=left??end-Date.now(),sec=Math.max(0,Math.ceil(ms/1000));$('#clock').textContent=sec;
+if(left==null){if(sec<=3&&sec>0&&sec!=spoken){spoken=sec;say(['','One','Two','Three'][sec])}if(ms<=0)go(n+1)}}
+function stop(msg){clearInterval(timer);lock?.release().catch(()=>{});say(msg||'Stopped');$('#run').hidden=true;$('#setup').hidden=false}
+$('#pause').onclick=e=>{if(left==null){left=end-Date.now();speechSynthesis?.cancel()}else{end=Date.now()+left;left=null}e.target.textContent=left==null?'Pause':'Resume';$('#fig').classList.toggle('paused',left!=null);const v=$('#clip');if(!v.hidden)left==null?v.play().catch(()=>{}):v.pause()};
+$('#plan').onchange=e=>{const f=e.target.files?.[0],k=e.target.dataset.x;if(!f)return;clips[k]=URL.createObjectURL(f);gifs[clips[k]]=f.type=='image/gif';db(t=>t.put(f,k));draw()};
+db(t=>{t.openCursor().onsuccess=e=>{const c=e.target.result;if(c){clips[c.key]=URL.createObjectURL(c.value);gifs[clips[c.key]]=c.value.type=='image/gif';c.continue()}else draw()}});
+$('#skip').onclick=()=>go(n+1);$('#more').onclick=()=>{if(left==null)end+=15000;else left+=15000;tick()};$('#stop').onclick=()=>stop();
+draw();
+/* Online GIFs from ExerciseDB V1 (non-commercial, credit AscendAPI) */
+const TERMS=['squat','sit to stand','glute bridge','dumbbell romanian deadlift','wall push up','push up','dumbbell bench press','dumbbell overhead press','band row','dumbbell one arm row','dead hang','dead bug','plank','calf raise','band pull apart'];
+const found={},note=document.createElement('p');$('#phase').before(note);
+const words=t=>t.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+async function online(){const a=steps[n];note.textContent='';if(!a||clips[a.x[0]])return;const k=a.x[0],q=TERMS[X.indexOf(a.x)];
+try{if(!(k in found)){note.textContent='Loading GIF…';const r=await fetch('https://oss.exercisedb.dev/api/v1/exercises/search?search='+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();
+const hits=(j.data||[]).filter(e=>words(q).every(w=>words(e.name).includes(w))).sort((x,y)=>x.name.length-y.name.length);found[k]=hits[0]||null}
+if(steps[n]?.x!==a.x)return;const h=found[k];if(!h){note.textContent='No matching GIF. Showing the animation.';return}
+const g=$('#gif');g.onload=()=>{if(steps[n]?.x===a.x){g.hidden=false;$('#fig').style.display='none'}};g.src=h.gifUrl;note.textContent='ExerciseDB: '+h.name+'. Check it matches. Credit: AscendAPI.'}
+catch(e){if(steps[n]?.x===a.x)note.textContent='Couldn’t load the GIF. Check your connection.'}}
+const go0=go;go=i=>{go0(i);online()};
+</script></body></html>

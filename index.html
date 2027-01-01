@@ -23,7 +23,7 @@ ol{padding-left:20px}li{margin:6px 0}small{color:var(--mute);display:block}
 @keyframes sq{50%{transform:translateY(16px)}}@keyframes pr{50%{transform:scaleY(-.8)}}@keyframes hi{50%{transform:rotate(45deg)}}@keyframes br{50%{transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){#fig *{animation:none!important}}
 [hidden]{display:none!important}
-#gif{width:100%;max-height:35vh;object-fit:contain}#clip{width:100%;max-height:35vh;border-radius:12px}li label,li a{display:inline-block;padding:10px 14px 4px 0;color:var(--go);cursor:pointer}li input{position:absolute;opacity:0;width:1px}li label:focus-within{outline:3px solid var(--go)}
+#gif{width:100%;max-height:35vh;object-fit:contain;border-radius:12px}#clip{width:100%;max-height:35vh;border-radius:12px}li label,li a{display:inline-block;padding:10px 14px 4px 0;color:var(--go);cursor:pointer}li input{position:absolute;opacity:0;width:1px}li label:focus-within{outline:3px solid var(--go)}
 </style></head><body><main>
 <h1>Clear Reps</h1><p>Workouts that avoid what hurts and use what you have.</p>
 <div id="setup">
@@ -39,14 +39,13 @@ ol{padding-left:20px}li{margin:6px 0}small{color:var(--mute);display:block}
 <section id="run" hidden>
 <h2 id="name"></h2><p id="cue"></p>
 <svg id="fig" viewBox="0 0 120 140" aria-hidden="true"><g class="u"><circle cx="60" cy="22" r="11"/><path d="M60 35V80"/><path class="a" d="M34 72L60 45L86 72"/></g><path d="M40 132L48 104L60 80L72 104L80 132"/></svg>
-<video id="clip" muted loop playsinline hidden></video><img id="gif" alt="Exercise demonstration" hidden><p id="phase" aria-live="polite"></p><div id="clock"></div>
+<video id="clip" muted loop playsinline preload="metadata" hidden></video><img id="gif" alt="Exercise demonstration" hidden><p id="phase" aria-live="polite"></p><div id="clock"></div>
 <div class="row" style="justify-content:center;margin-top:12px"><button id="pause">Pause</button><button id="skip">Skip</button><button id="more">Add 15 s</button><button id="stop">Stop</button></div>
 </section>
 <h2>About this prototype</h2><p>Safety tags are examples and have not been reviewed by a clinician. To see a real person, find a clip, download it, then add it to the exercise. Check that it shows the right move. Moves without a clip show an animation. Your choices and clips stay in this browser. GIFs from ExerciseDB are for non-commercial use, credit AscendAPI.</p>
 </main><script>
 const R={neck:['Neck',[[80,62]]],sh:['Shoulders',[[50,85],[110,85]]],el:['Elbows',[[35,140],[125,140]]],wr:['Wrists',[[24,192],[136,192]]],hip:['Hips',[[64,185],[96,185]]],knee:['Knees',[[62,255],[98,255]]],ank:['Ankles',[[60,325],[100,325]]],up:['Upper back',[[260,105]]],low:['Lower back',[[260,160]]]};
 const G={db:'Dumbbells',band:'Resistance band',bench:'Bench',bar:'Pull-up bar',chair:'Chair'};
-// name, animation, equipment groups (a|b = either), exclude, caution, cue
 const X=[
 ['Bodyweight squat','squat',[],'knee','hip low ank','Sit back, knees over toes'],
 ['Chair sit to stand','squat',['chair|bench'],'','knee hip','Stand tall without pushing off'],
@@ -67,7 +66,8 @@ let s={pain:{},gear:[],scope:'day'};try{Object.assign(s,JSON.parse(localStorage.
 s.focus='';const F={all:'Full body',upper:'Upper body',lower:'Legs and glutes',core:'Core'};
 const part=x=>['Dead bug','Forearm plank'].includes(x[0])?'core':x[1]=='press'||['Dead hang','One-arm dumbbell row'].includes(x[0])?'upper':'lower';
 let plan=[],ok=false;const clips={},gifs={};
-function db(f){try{const o=indexedDB.open('clearreps',1);o.onupgradeneeded=()=>o.result.createObjectStore('v');o.onsuccess=()=>f(o.result.transaction('v','readwrite').objectStore('v'))}catch(e){}}const $=q=>document.querySelector(q),save=()=>{try{localStorage.setItem('clearreps',JSON.stringify(s))}catch(e){}};
+function db(f){try{const o=indexedDB.open('clearreps',1);o.onupgradeneeded=()=>o.result.createObjectStore('v');o.onsuccess=()=>f(o.result.transaction('v','readwrite').objectStore('v'))}catch(e){}}
+const $=q=>document.querySelector(q),save=()=>{try{localStorage.setItem('clearreps',JSON.stringify(s))}catch(e){}};
 function allowed(x){if(!x[2].every(g=>g.split('|').some(i=>s.gear.includes(i))))return false;
 return !x[3].split(' ').some(r=>s.pain[r])&&!x[4].split(' ').some(r=>s.pain[r]==2)}
 function build(){const pool=X.filter(x=>allowed(x)&&(s.focus=='all'||part(x)==s.focus));const days=s.scope=='day'?1:3;plan=[];
@@ -91,11 +91,19 @@ function chips(q,o,on,tap){const e=$(q);e.innerHTML='';for(const k in o){const b
 function change(){ok=false;save();draw()}
 function say(t){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}
 let steps,n,end,left,timer,spoken,lock;
+function showFallback(){$('#clip').hidden=true;$('#gif').hidden=true;$('#fig').style.display=''}
+$('#clip').addEventListener('error',()=>{note.textContent='Video could not play; showing animation.';showFallback()});
+$('#gif').addEventListener('error',()=>{note.textContent='GIF could not load; showing animation.';showFallback()});
 function start(l){steps=[{x:l[0],t:10,r:'Get ready'}];l.forEach((x,i)=>{for(let k=1;k<=3;k++){steps.push({x,t:30,set:k});const nx=k<3?x:l[i+1];if(nx)steps.push({x:nx,t:30,r:'Rest'})}});
 $('#setup').hidden=true;$('#run').hidden=false;scrollTo(0,0);navigator.wakeLock?.request('screen').then(w=>lock=w).catch(()=>{});go(0);timer=setInterval(tick,200)}
 function go(i){n=i;if(i>=steps.length)return stop('Workout complete');const a=steps[i];end=Date.now()+a.t*1000;left=null;spoken=0;$('#pause').textContent='Pause';
 $('#name').textContent=(a.r?'Next: ':'')+a.x[0];$('#cue').textContent=[a.x[5],warn(a.x)].filter(Boolean).join('. ');$('#phase').textContent=a.r||`Work, set ${a.set} of 3`;
-$('#fig').setAttribute('class',a.x[1]);const v=$('#clip'),u=clips[a.x[0]];g=!!gifs[u];v.hidden=!u||g;$('#gif').hidden=!g;if(g)$('#gif').src=u;$('#fig').style.display=u?'none':'';if(u&&!g){if(v.getAttribute('src')!=u)v.src=u;v.play().catch(()=>{})}else{v.pause();v.removeAttribute('src')}say(a.r?`${a.r}, ${a.t} seconds. Next, ${a.x[0]}`:`Go. ${a.x[0]}`);tick()}
+$('#fig').setAttribute('class',a.x[1]);const v=$('#clip'),g=$('#gif'),u=clips[a.x[0]],isGif=!!(u&&gifs[u]);
+g.hidden=true;g.removeAttribute('src');
+if(u&&isGif){v.pause();v.removeAttribute('src');v.hidden=true;g.src=u;g.hidden=false;$('#fig').style.display='none'}
+else if(u){g.hidden=true;v.hidden=false;$('#fig').style.display='none';if(v.getAttribute('src')!=u){v.src=u;v.load()}v.play().catch(()=>{note.textContent='Tap play/check format; showing animation.';showFallback()})}
+else{v.pause();v.removeAttribute('src');v.hidden=true;$('#fig').style.display=''}
+say(a.r?`${a.r}, ${a.t} seconds. Next, ${a.x[0]}`:`Go. ${a.x[0]}`);tick()}
 function tick(){if(n>=steps.length)return;const ms=left??end-Date.now(),sec=Math.max(0,Math.ceil(ms/1000));$('#clock').textContent=sec;
 if(left==null){if(sec<=3&&sec>0&&sec!=spoken){spoken=sec;say(['','One','Two','Three'][sec])}if(ms<=0)go(n+1)}}
 function stop(msg){clearInterval(timer);lock?.release().catch(()=>{});say(msg||'Stopped');$('#run').hidden=true;$('#setup').hidden=false}
@@ -107,12 +115,14 @@ draw();
 /* Online GIFs from ExerciseDB V1 (non-commercial, credit AscendAPI) */
 const TERMS=['squat','sit to stand','glute bridge','dumbbell romanian deadlift','wall push up','push up','dumbbell bench press','dumbbell overhead press','band row','dumbbell one arm row','dead hang','dead bug','plank','calf raise','band pull apart'];
 const found={},note=document.createElement('p');$('#phase').before(note);
-const words=t=>t.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+const norm=t=>t.toLowerCase().replace(/s\b/g,'').replace(/[^a-z]+/g,' ').trim();
 async function online(){const a=steps[n];note.textContent='';if(!a||clips[a.x[0]])return;const k=a.x[0],q=TERMS[X.indexOf(a.x)];
-try{if(!(k in found)){note.textContent='Loading GIF…';const r=await fetch('https://oss.exercisedb.dev/api/v1/exercises/search?search='+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();
-const hits=(j.data||[]).filter(e=>words(q).every(w=>words(e.name).includes(w))).sort((x,y)=>x.name.length-y.name.length);found[k]=hits[0]||null}
-if(steps[n]?.x!==a.x)return;const h=found[k];if(!h){note.textContent='No matching GIF. Showing the animation.';return}
+try{if(!(k in found)){note.textContent='Loading GIF…';const r=await fetch('https://oss.exercisedb.dev/api/v1/exercises/search?search='+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();const list=j.data||[];
+const qWords=norm(q).split(' ').filter(Boolean);
+const hits=list.filter(e=>qWords.every(w=>norm(e.name).includes(w))).sort((x,y)=>x.name.length-y.name.length);
+found[k]=hits[0]||list[0]||null}
+if(steps[n]?.x!==a.x)return;const h=found[k];if(!h||!h.gifUrl){note.textContent='No matching GIF. Showing the animation.';return}
 const g=$('#gif');g.onload=()=>{if(steps[n]?.x===a.x){g.hidden=false;$('#fig').style.display='none'}};g.src=h.gifUrl;note.textContent='ExerciseDB: '+h.name+'. Check it matches. Credit: AscendAPI.'}
-catch(e){if(steps[n]?.x===a.x)note.textContent='Couldn’t load the GIF. Check your connection.'}}
+catch(e){if(steps[n]?.x===a.x)note.textContent='Couldn’t load the GIF. Showing animation.'}}
 const go0=go;go=i=>{go0(i);online()};
 </script></body></html>

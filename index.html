@@ -52,7 +52,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-ar
 <section id="run" hidden>
 <h2 id="name"></h2><p id="cue"></p>
 <svg id="fig" viewBox="0 0 120 140" aria-hidden="true"><g class="u"><circle cx="60" cy="22" r="11"/><path d="M60 35V80"/><path class="a" d="M34 72L60 45L86 72"/></g><path d="M40 132L48 104L60 80L72 104L80 132"/></svg>
-<video id="clip" muted loop playsinline hidden></video><img id="gif" alt="Exercise demonstration" hidden><p id="phase" aria-live="polite"></p><div id="clock"></div>
+<video id="clip" muted loop playsinline preload="metadata" hidden></video><img id="gif" alt="Exercise demonstration" hidden><p id="phase" aria-live="polite"></p><div id="clock"></div>
 <div class="row" style="justify-content:center;margin-top:12px"><button id="pause">Pause</button><button id="skip">Skip</button><button id="more">Add 15 s</button><button id="stop">Stop</button></div>
 </section>
 
@@ -101,13 +101,17 @@ const opts=plan.length>1?plan.map((l,d)=>['Day '+(d+1),l,3,d+1]):[['Quick',plan[
 opts.forEach(([name,l,n,icon])=>{const t=`${name} · ${l.length*n} min`;const b=document.createElement('button');b.className='item';b.innerHTML=`<i>${icon}</i><span>${t}</span>`;b.onclick=()=>detail(l,t,n);p.append(b)})}
 function chips(q,o,on,tap){const e=$(q);e.innerHTML='';for(const k in o){const b=document.createElement('button');b.textContent=o[k];b.setAttribute('aria-pressed',on(k));b.onclick=()=>{tap(k);change()};e.append(b)}}
 function change(){ok=false;save();draw()}
-function say(t){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}
+let voice;function pickVoice(){try{const rank=v=>(/natural|neural|premium|enhanced|siri/i.test(v.name)?8:0)+(/google|samantha|daniel|karen/i.test(v.name)?4:0)+(v.lang.replace('_','-')==navigator.language?2:0)+(v.localService?1:0);voice=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a))[0]}catch(e){}}
+pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function showFallback(){$('#clip').hidden=true;$('#gif').hidden=true;$('#fig').style.display=''}
+$('#clip').addEventListener('error',()=>{if($('#clip').getAttribute('src'))showFallback()});$('#gif').addEventListener('error',showFallback);
 let steps,n,end,left,timer,spoken,lock;
 function start(l){steps=[{x:l[0],t:10,r:'Get ready'}];l.forEach((x,i)=>{for(let k=1;k<=SETS;k++){steps.push({x,t:30,set:k});const nx=k<SETS?x:l[i+1];if(nx)steps.push({x:nx,t:30,r:'Rest'})}});
 $('#setup').hidden=true;$('#run').hidden=false;scrollTo(0,0);navigator.wakeLock?.request('screen').then(w=>lock=w).catch(()=>{});go(0);timer=setInterval(tick,200)}
 function go(i){n=i;if(i>=steps.length)return stop('Workout complete');const a=steps[i];end=Date.now()+a.t*1000;left=null;spoken=0;$('#pause').textContent='Pause';
 $('#name').textContent=(a.r?'Next: ':'')+a.x[0];$('#cue').textContent=[a.x[5],warn(a.x)].filter(Boolean).join('. ');$('#phase').textContent=a.r||`Work ${a.set}/${SETS}`;
-$('#fig').setAttribute('class',a.x[1]);const v=$('#clip'),u=clips[a.x[0]];g=!!gifs[u];v.hidden=!u||g;$('#gif').hidden=!g;if(g)$('#gif').src=u;$('#fig').style.display=u?'none':'';if(u&&!g){if(v.getAttribute('src')!=u)v.src=u;v.play().catch(()=>{})}else{v.pause();v.removeAttribute('src')}say(a.r?`${a.r}, ${a.t} seconds. Next, ${a.x[0]}`:`Go. ${a.x[0]}`);tick()}
+$('#fig').setAttribute('class',a.x[1]);const v=$('#clip'),u=clips[a.x[0]];g=!!gifs[u];v.hidden=!u||g;$('#gif').hidden=!g;if(g)$('#gif').src=u;else $('#gif').removeAttribute('src');$('#fig').style.display=u?'none':'';if(u&&!g){if(v.getAttribute('src')!=u)v.src=u;v.play().catch(()=>{})}else{v.pause();v.removeAttribute('src')}say(a.r?`${a.r}. ${a.t} seconds. Up next, ${a.x[0]}.`:`Let’s go! ${a.x[0]}.`);tick()}
 function tick(){if(n>=steps.length)return;const ms=left??end-Date.now(),sec=Math.max(0,Math.ceil(ms/1000));$('#clock').textContent=sec;
 if(left==null){if(sec<=3&&sec>0&&sec!=spoken){spoken=sec;say(['','One','Two','Three'][sec])}if(ms<=0)go(n+1)}}
 function stop(msg){clearInterval(timer);lock?.release().catch(()=>{});say(msg||'Stopped');$('#run').hidden=true;$('#setup').hidden=false}
@@ -120,10 +124,14 @@ draw();
 const TERMS=['squat','sit to stand','glute bridge','dumbbell romanian deadlift','wall push up','push up','dumbbell bench press','dumbbell overhead press','band row','dumbbell one arm row','dead hang','dead bug','plank','calf raise','band pull apart'];
 const found={},note=document.createElement('p');$('#phase').before(note);
 const words=t=>t.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+const norm=t=>t.toLowerCase().replace(/s\b/g,'').replace(/[^a-z]+/g,' ').trim();
 async function online(){const a=steps[n];note.textContent='';if(!a||clips[a.x[0]])return;const k=a.x[0],q=TERMS[X.indexOf(a.x)];
-try{if(!(k in found)){note.textContent='Loading GIF…';const r=await fetch('https://oss.exercisedb.dev/api/v1/exercises/search?search='+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();
-const hits=(j.data||[]).filter(e=>words(q).every(w=>words(e.name).includes(w))).sort((x,y)=>x.name.length-y.name.length);found[k]=hits[0]||null}
-if(steps[n]?.x!==a.x)return;const h=found[k];if(!h){note.textContent='No matching GIF. Showing the animation.';return}
+try{if(!(k in found)){note.textContent='Loading…';let list=[];
+for(const u of ['exercises/search?search=','exercises?name=']){try{const r=await fetch('https://oss.exercisedb.dev/api/v1/'+u+encodeURIComponent(q));if(r.ok){const d=(await r.json()).data;if(d?.length){list=d;break}}}catch(e){}}
+if(!list.length)throw 0;const w=norm(q).split(' ');
+const hit=list.filter(e=>w.every(x=>norm(e.name).includes(x))).sort((x,y)=>x.name.length-y.name.length)[0];
+found[k]={hit,near:list[0]}}
+if(steps[n]?.x!==a.x)return;const h=found[k].hit||(Object.values(s.pain).some(Boolean)?null:found[k].near);if(!h){note.textContent='No matching GIF. Showing the animation.';return}
 const g=$('#gif');g.onload=()=>{if(steps[n]?.x===a.x){g.hidden=false;$('#fig').style.display='none'}};g.src=h.gifUrl;note.textContent='ExerciseDB: '+h.name+'. Check it matches. Credit: AscendAPI.'}
 catch(e){if(steps[n]?.x===a.x)note.textContent='Couldn’t load the GIF. Check your connection.'}}
 const go0=go;go=i=>{go0(i);online()};
